@@ -79,7 +79,105 @@ const defaultValues = {
 
 const comparisonAges = [55, 60, 62, 65];
 const scenarioStorageKey = "exxon-pension-scenarios-v1";
+const tooltipStorageKey = "exxon-pension-tooltips-enabled";
 let latestResults = null;
+
+const fieldTooltips = {
+  currentAge: "Your current age today. The calculator uses this to check whether the retirement age you enter is possible and to estimate how many years remain before retirement.",
+  maritalStatus: "Choose married if you want to model survivor income for a spouse or partner. Choose single if no survivor benefit should be estimated.",
+  spouseAge: "Your spouse or partner's current age. This matters because survivor benefits may be paid after the participant dies, and the tool needs an age to estimate how long those survivor payments might last.",
+  participantLifeExpectancy: "The age through which you want to estimate payments for the participant. For example, age 90 means the tool estimates pension checks from the pension start age through age 90.",
+  pensionServiceYears: "The number of years that count toward the pension formula. More pension service usually increases the estimated pension because the formula multiplies pay by years of service.",
+  retirementAge: "The age when you expect to stop working for ExxonMobil. This can affect whether the tool treats the person as a retiree or a terminee.",
+  pensionStartAge: "The age when pension payments are expected to begin. Starting earlier can reduce the monthly pension because early commencement factors may apply.",
+  pensionStatus: "Auto-detect lets the tool decide retiree or terminee treatment from the age and service inputs. Retiree treatment is usually more favorable for early starts. Terminee treatment usually has larger reductions.",
+  finalAverageMonthlyPay: "The monthly pay amount used in the pension formula. In this simplified tool, it is the final average pensionable pay before retirement, not total household income.",
+  estimatedMonthlySocialSecurity: "Your estimated monthly Social Security retirement benefit. The ExxonMobil pension formula shown here subtracts part of this amount through a Social Security offset.",
+  hireDate: "Optional. Enter the original hire date if you want the tool to estimate service from dates instead of relying only on the manual years-of-service field.",
+  terminationDate: "Optional. Enter the expected date employment ends. If both hire date and termination date are entered, the tool can estimate service years between those dates.",
+  pensionServiceOverride: "Optional. Use this when you know the exact pension service number from plan records. If entered, it overrides the basic service field and date-based estimate.",
+  benefitServiceYears: "Benefit service is used here to decide retiree treatment. Under the simplified rule, retiree treatment requires at least 15 years of benefit service and retirement at age 55 or later.",
+  vestingServiceYears: "Vesting service helps determine whether a pension benefit may be payable at all. In this tool, 5 or more years means vested under the simplified rule.",
+  vestingOverride: "Use Auto-calculate unless you already know the vesting answer. If you choose Not vested, the tool estimates no pension benefit.",
+  currentMonthlyPay: "Current monthly pensionable pay before future raises. This is only used when the pay projection checkbox is turned on.",
+  annualPayGrowthRate: "The assumed annual raise rate used to project final average pay. For example, 3 means 3 percent per year.",
+  socialSecurityAgeBasis: "A note about which Social Security estimate you are entering. This first version does not change the Social Security number automatically by age, but the label helps document the assumption.",
+  manualSocialSecurityOffset: "Optional. Use this if an official or advisor-provided Social Security offset is known. This can be different from the simple estimate calculated from the Social Security benefit field.",
+  paymentOption: "The form of pension payment. Some options pay only for the participant's life. Some provide continued payments to a survivor. Options with more protection usually reduce the participant's monthly amount.",
+  qjsaFactor: "The estimated reduction factor for the Qualified Joint and Survivor Annuity option. A factor of 0.947 means the pension is estimated at 94.7 percent of the basic amount.",
+  factorBasic: "The adjustment factor for the basic 5-year certain and life form. A factor of 1.000 means no reduction is applied.",
+  factorTen: "The adjustment factor for the 10-year certain and life option. Lower than 1.000 means the monthly pension is reduced to provide the longer guarantee.",
+  factorFifteen: "The adjustment factor for the 15-year certain and life option. Lower than 1.000 means the monthly pension is reduced to provide the longer guarantee.",
+  factorJointOne: "The adjustment factor for the 1 percent joint annuity option. This is a rough approximation only.",
+  factorJointFifty: "The adjustment factor for the 50 percent joint annuity option. This reduces the participant's benefit so a survivor benefit can continue after death.",
+  factorJointSeventyFive: "The adjustment factor for the 75 percent joint annuity option. Higher survivor protection usually means a lower participant monthly benefit.",
+  factorJointHundred: "The adjustment factor for the 100 percent joint annuity option. This estimates the reduction for continuing the same monthly amount to a survivor.",
+  spouseLifeExpectancy: "The age through which you want to estimate survivor payments. This is only used for married scenarios.",
+  survivorContinuationPercentage: "The percent of the participant's adjusted monthly pension estimated to continue to the survivor. For example, 50 percent means the survivor benefit is half of the participant amount.",
+  guaranteedPeriod: "The period during which payments may continue to a beneficiary if the participant dies early. This field is included for planning context; this simplified model focuses mainly on survivor continuation.",
+  inflationMode: "Nominal dollars means future dollars are not adjusted. Inflation-adjusted purchasing power discounts future payments to illustrate what they may feel like after inflation.",
+  inflationRate: "The inflation assumption used only for purchasing-power illustrations. It does not mean the pension itself receives cost-of-living increases.",
+  discountRate: "The rate used to estimate present value. Present value asks: what is a future stream of pension payments worth today, using this discount rate?",
+  federalTaxRate: "The rough federal tax rate used for the after-tax monthly estimate. This is not tax advice and does not replace a tax projection.",
+  stateTaxRate: "The rough state tax rate used for the after-tax monthly estimate. Use 0 if no state income tax estimate should be applied.",
+  scenarioName: "A name for the assumptions you want to save, such as Retire at 60 or Start pension at 65."
+};
+
+const checkboxTooltips = {
+  regularEmployee: "Leave this checked when modeling a regular employee. The simplified retiree-status rule requires regular employee status, age 55 or later, and at least 15 years of benefit service.",
+  disabilityMode: "Turn this on only when intentionally modeling disability retirement. It allows retiree early-start factors below age 55, which normal retiree modeling usually should not use.",
+  usePayProjection: "Turn this on if you want the tool to estimate final average pay from current pay, expected raises, and years until retirement.",
+  useManualSocialSecurityOffset: "Turn this on when you want to use the manual offset field instead of the tool's simple Social Security offset calculation."
+};
+
+const textTooltips = [
+  ["h2", "Personal", "Basic personal inputs used for age checks, life expectancy estimates, and survivor modeling."],
+  ["h2", "Service & Retirement", "Inputs that drive the pension formula and the retiree versus terminee classification."],
+  ["h2", "Pay & Social Security", "Inputs used to calculate the gross pension formula amount and the Social Security offset."],
+  ["h3", "Detailed Service", "Optional service details for users who know plan-specific service numbers or want service estimated from dates."],
+  ["h3", "Pay Projection", "Optional assumptions for projecting final average pay instead of typing it manually."],
+  ["h3", "Social Security Offset", "Optional controls for the offset that reduces the gross pension formula amount."],
+  ["h3", "Payment Option Modeling", "Optional controls for estimating how different annuity payment forms change the monthly benefit."],
+  ["h3", "Survivor, Inflation & Present Value", "Planning assumptions for survivor benefits, purchasing power illustrations, and present value estimates."],
+  ["h3", "Tax Estimate", "Simple tax assumptions used only to estimate an after-tax monthly pension amount."],
+  ["h2", "Formula Detail", "Shows the main pieces of the pension formula before and after reductions."],
+  ["h2", "Pre-Social Security Pension", "Shows whether a temporary extra amount is estimated before age 62 for eligible retiree scenarios."],
+  ["h2", "Lifetime & Survivor", "Shows total estimated dollars paid over the participant's lifetime and, if married, possible survivor payments."],
+  ["h2", "Warnings", "Important messages when an assumption may be invalid, unavailable, or likely to change the result."],
+  ["h2", "Monthly Income Bar", "A visual comparison of the monthly pension and, when applicable, the temporary pre-Social Security amount."],
+  ["h2", "Retirement Age Comparison", "Compares estimated outcomes at common pension start ages so you can see the effect of starting earlier or later."],
+  ["h2", "Saved Scenarios", "Stores named assumption sets in this browser so you can compare different retirement ideas later."],
+  ["span", "Formula", "The formula starts with 1.6 percent times pension service years times final average monthly pensionable pay."],
+  ["span", "Offset cap", "The Social Security offset percentage cannot exceed 50 percent in this simplified model."],
+  ["p", "Estimated monthly pension", "The main result. This is the estimated monthly pension after the early commencement factor and selected payment option factor are applied."],
+  ["span", "Annual pension", "The estimated monthly pension multiplied by 12 months."],
+  ["span", "Status", "Retiree or terminee treatment used by the calculator. This matters because the early-start reductions are different."],
+  ["span", "Early factor", "The percentage applied when payments start before the unreduced age. A smaller factor means a smaller monthly pension."],
+  ["span", "After-tax estimate", "The estimated monthly pension after the rough federal and state tax assumptions are applied."],
+  ["dt", "Estimated basic monthly pension at age 65", "The pension estimate before early-start reductions and before payment-option reductions. Think of this as the base monthly pension under the simplified formula."],
+  ["dt", "Gross formula benefit before Social Security offset", "The amount from 1.6 percent times service years times final average monthly pay before subtracting the Social Security offset."],
+  ["dt", "Estimated Social Security offset", "The amount subtracted from the gross formula benefit based on the estimated Social Security benefit and service years."],
+  ["dt", "Payment option factor", "The percentage used to estimate the reduction for the selected form of payment."],
+  ["dt", "Estimated lifetime pension", "The estimated total paid to the participant from pension start age through the entered life expectancy."],
+  ["dt", "Monthly survivor benefit", "The estimated monthly amount that would continue to a survivor after the participant dies, based on the survivor percentage selected."],
+  ["dt", "Estimated survivor total", "The estimated total survivor payments based on spouse age, spouse life expectancy, and survivor percentage."],
+  ["dt", "Combined lifetime value", "The participant lifetime estimate plus the estimated survivor total."],
+  ["dt", "Total present value", "A simplified estimate of what the future pension and survivor payments are worth today using the discount rate."],
+  ["span", "Pension", "The estimated monthly pension after formula, early-start, and payment-option adjustments."],
+  ["span", "Pre-Social Security", "A temporary amount added before age 62 in eligible retiree scenarios. In this simplified model, it equals the Social Security offset."],
+  ["th", "Pension start age", "The age when pension payments begin in that comparison row."],
+  ["th", "Status used", "Whether retiree or terminee treatment was used for that comparison row."],
+  ["th", "Early factor", "The early commencement percentage used for that comparison row."],
+  ["th", "Monthly pension", "The estimated monthly pension for that row after applicable reductions."],
+  ["th", "Annual pension", "The estimated monthly pension for that row multiplied by 12."],
+  ["th", "Pre-Social Security Pension", "The temporary monthly amount estimated before age 62, if applicable."],
+  ["th", "Lifetime total", "The estimated total participant pension through the entered life expectancy."],
+  ["th", "Scenario name", "The label used for a saved set of assumptions."],
+  ["th", "Retirement age", "The age employment is assumed to end for the saved scenario."],
+  ["th", "Action", "Controls for managing a saved scenario."],
+  ["button", "Save scenario", "Saves the current assumptions and results in this browser's local storage."],
+  ["button", "Reset assumptions", "Restores the calculator to the original default assumptions."]
+];
 
 function getNumber(id, fallback = 0) {
   const element = document.getElementById(id);
@@ -518,6 +616,7 @@ function updateScenarioTable() {
     button.type = "button";
     button.className = "delete";
     button.textContent = "Delete";
+    appendTooltip(button, "Deletes this saved scenario from this browser. It does not change the current calculator inputs.");
     button.addEventListener("click", () => deleteScenario(index));
     actionCell.appendChild(button);
     row.appendChild(actionCell);
@@ -620,6 +719,71 @@ function runCalculation() {
   updateResults(results);
 }
 
+function getCleanText(element) {
+  const clone = element.cloneNode(true);
+  clone.querySelectorAll(".tip-trigger").forEach((tip) => tip.remove());
+  return clone.textContent.trim().replace(/\s+/g, " ");
+}
+
+function createTooltip(text, focusable = true) {
+  const tooltip = document.createElement("span");
+  tooltip.className = "tip-trigger";
+  if (focusable) {
+    tooltip.tabIndex = 0;
+  }
+  tooltip.setAttribute("aria-label", `Help: ${text}`);
+  tooltip.dataset.tooltip = text;
+  tooltip.textContent = "?";
+  return tooltip;
+}
+
+function appendTooltip(target, text) {
+  if (!target || target.querySelector(".tip-trigger")) return;
+  const isButton = target.tagName === "BUTTON";
+  target.appendChild(createTooltip(text, !isButton));
+}
+
+function addTooltipToField(id, text) {
+  const label = document.querySelector(`label[for="${id}"]`);
+  appendTooltip(label, text);
+}
+
+function addTooltipToCheckbox(id, text) {
+  const input = document.getElementById(id);
+  const label = input ? input.closest("label") : null;
+  const target = label ? label.querySelector("span") || label : null;
+  appendTooltip(target, text);
+}
+
+function addTooltipByText(selector, text, tooltipText) {
+  document.querySelectorAll(selector).forEach((element) => {
+    if (getCleanText(element) === text) {
+      appendTooltip(element, tooltipText);
+    }
+  });
+}
+
+function initTooltips() {
+  Object.entries(fieldTooltips).forEach(([id, text]) => addTooltipToField(id, text));
+  Object.entries(checkboxTooltips).forEach(([id, text]) => addTooltipToCheckbox(id, text));
+  textTooltips.forEach(([selector, text, tooltipText]) => addTooltipByText(selector, text, tooltipText));
+
+  const enabled = localStorage.getItem(tooltipStorageKey) === "true";
+  setTooltipsEnabled(enabled);
+}
+
+function setTooltipsEnabled(enabled) {
+  document.body.classList.toggle("tooltips-enabled", enabled);
+  const toggle = document.getElementById("tooltipToggle");
+  toggle.setAttribute("aria-pressed", String(enabled));
+  toggle.textContent = enabled ? "Hide help tips" : "Show help tips";
+  localStorage.setItem(tooltipStorageKey, String(enabled));
+}
+
+function toggleTooltips() {
+  setTooltipsEnabled(!document.body.classList.contains("tooltips-enabled"));
+}
+
 document.querySelectorAll("input, select").forEach((input) => {
   input.addEventListener("input", runCalculation);
   input.addEventListener("change", runCalculation);
@@ -627,6 +791,8 @@ document.querySelectorAll("input, select").forEach((input) => {
 
 document.getElementById("saveScenarioButton").addEventListener("click", saveScenario);
 document.getElementById("resetButton").addEventListener("click", resetInputs);
+document.getElementById("tooltipToggle").addEventListener("click", toggleTooltips);
 
+initTooltips();
 runCalculation();
 updateScenarioTable();

@@ -46,6 +46,12 @@ select {
   margin: 0 auto;
 }
 
+.header-side {
+  display: grid;
+  gap: 12px;
+  justify-items: stretch;
+}
+
 .eyebrow {
   margin: 0 0 7px;
   text-transform: uppercase;
@@ -113,6 +119,22 @@ h3 {
   font-size: 1.4rem;
 }
 
+.tooltip-toggle {
+  width: 100%;
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.tooltip-toggle:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.tooltip-toggle[aria-pressed="true"] {
+  background: #ffffff;
+  color: #102530;
+}
+
 .disclaimer {
   max-width: 1240px;
   margin: 24px auto 0;
@@ -177,7 +199,9 @@ h3 {
 }
 
 label {
-  display: block;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   margin-bottom: 7px;
   color: #33434c;
   font-size: 0.9rem;
@@ -224,6 +248,108 @@ button:focus {
 .check-field span {
   font-size: 0.9rem;
   font-weight: 750;
+}
+
+.tip-trigger {
+  position: relative;
+  display: none !important;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  border: 1px solid #93abb6;
+  border-radius: 50%;
+  background: #eef7fa;
+  color: #0a465e;
+  cursor: help;
+  font-size: 0.72rem;
+  font-weight: 900;
+  line-height: 1;
+  text-transform: none;
+  z-index: 10;
+}
+
+body.tooltips-enabled .tip-trigger {
+  display: inline-grid !important;
+}
+
+.tip-trigger::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 10px);
+  transform: translateX(-50%);
+  display: none;
+  width: min(360px, calc(100vw - 32px));
+  padding: 12px 13px;
+  border: 1px solid #bed3dc;
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 14px 34px rgba(29, 40, 48, 0.2);
+  color: #24343c;
+  font-size: 0.86rem;
+  font-weight: 650;
+  line-height: 1.42;
+  text-align: left;
+  white-space: normal;
+  z-index: 100;
+  pointer-events: none;
+}
+
+.tip-trigger::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 4px);
+  transform: translateX(-50%);
+  display: none;
+  width: 10px;
+  height: 10px;
+  background: #ffffff;
+  border-right: 1px solid #bed3dc;
+  border-bottom: 1px solid #bed3dc;
+  rotate: 45deg;
+  z-index: 101;
+  pointer-events: none;
+}
+
+.tip-trigger:hover::after,
+.tip-trigger:focus::after,
+.tip-trigger:focus-visible::after,
+button:hover .tip-trigger::after,
+button:focus .tip-trigger::after,
+.tip-trigger:hover::before,
+.tip-trigger:focus::before,
+.tip-trigger:focus-visible::before,
+button:hover .tip-trigger::before,
+button:focus .tip-trigger::before {
+  display: block;
+}
+
+h2 .tip-trigger,
+h3 .tip-trigger,
+dt .tip-trigger,
+th .tip-trigger,
+.bar-row > span .tip-trigger,
+.result-subgrid span .tip-trigger,
+.header-metrics span .tip-trigger,
+.timeline span .tip-trigger {
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
+.result-column .tip-trigger::after,
+.header-side .tip-trigger::after {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+
+.result-column .tip-trigger::before,
+.header-side .tip-trigger::before {
+  left: auto;
+  right: 7px;
+  transform: none;
 }
 
 .wide {
@@ -541,6 +667,10 @@ button.delete:hover {
     max-width: 420px;
   }
 
+  .header-side {
+    max-width: 420px;
+  }
+
   .result-column {
     order: 2;
   }
@@ -565,6 +695,10 @@ button.delete:hover {
 
   .summary-hint {
     display: none;
+  }
+
+  .tip-trigger::after {
+    width: min(300px, calc(100vw - 28px));
   }
 
   .metric-list div {
