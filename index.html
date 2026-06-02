@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ExxonMobil Pension Estimator</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-content">
+      <div>
+        <p class="eyebrow">Client planning calculator</p>
+        <h1>ExxonMobil Pension Estimator</h1>
+        <p class="subtitle">Model your estimated monthly pension under different retirement and pension start assumptions.</p>
+      </div>
+      <div class="header-metrics" aria-label="Key assumptions">
+        <div>
+          <span>Formula</span>
+          <strong>1.6%</strong>
+        </div>
+        <div>
+          <span>Offset cap</span>
+          <strong>50%</strong>
+        </div>
+      </div>
+    </div>
+    <p class="disclaimer">
+      This tool provides an educational estimate only. It is not an official ExxonMobil pension calculation and should not be used as the final source for benefit elections. Actual pension benefits are determined by the official plan documents, ExxonMobil Benefits Service Center calculations, applicable laws, mortality assumptions, interest rates, and plan provisions in effect at the time benefits begin. Contact the ExxonMobil Benefits Service Center or use the official ExxonMobil/Alight benefit tools for official estimates.
+    </p>
+  </header>
+
+  <main class="app-shell">
+    <section class="calculator-grid" aria-label="Pension calculator">
+      <div class="input-column">
+        <section class="panel">
+          <div class="panel-heading">
+            <h2>Personal</h2>
+          </div>
+          <div class="field-grid two">
+            <div class="field">
+              <label for="currentAge">Current age</label>
+              <input id="currentAge" type="number" min="18" max="80" step="1" value="50">
+            </div>
+            <div class="field">
+              <label for="maritalStatus">Marital status</label>
+              <select id="maritalStatus">
+                <option value="single">Single</option>
+                <option value="married" selected>Married</option>
+              </select>
+            </div>
+            <div class="field spouse-field">
+              <label for="spouseAge">Spouse/partner age</label>
+              <input id="spouseAge" type="number" min="18" max="100" step="1" value="48">
+            </div>
+            <div class="field">
+              <label for="participantLifeExpectancy">Life expectancy</label>
+              <input id="participantLifeExpectancy" type="number" min="50" max="110" step="1" value="90">
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-heading">
+            <h2>Service & Retirement</h2>
+          </div>
+          <div class="field-grid two">
+            <div class="field">
+              <label for="pensionServiceYears">Current years of pension service</label>
+              <input id="pensionServiceYears" type="number" min="0" max="60" step="0.1" value="25">
+            </div>
+            <div class="field">
+              <label for="retirementAge">Expected retirement age</label>
+              <input id="retirementAge" type="number" min="18" max="80" step="1" value="60">
+            </div>
+            <div class="field">
+              <label for="pensionStartAge">Expected pension start age</label>
+              <input id="pensionStartAge" type="number" min="50" max="80" step="1" value="60">
+            </div>
+            <div class="field">
+              <label for="pensionStatus">Pension status</label>
+              <select id="pensionStatus">
+                <option value="auto" selected>Auto-detect</option>
+                <option value="retiree">Retiree treatment</option>
+                <option value="terminee">Terminee treatment</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-heading">
+            <h2>Pay & Social Security</h2>
+          </div>
+          <div class="field-grid two">
+            <div class="field">
+              <label for="finalAverageMonthlyPay">Final average pensionable pay, monthly</label>
+              <input id="finalAverageMonthlyPay" type="number" min="0" step="100" value="12000">
+            </div>
+            <div class="field">
+              <label for="estimatedMonthlySocialSecurity">Estimated monthly Social Security benefit</label>
+              <input id="estimatedMonthlySocialSecurity" type="number" min="0" step="50" value="3000">
+              <p class="helper">Use your estimated Social Security retirement benefit if known.</p>
+            </div>
+          </div>
+        </section>
+
+        <details class="panel advanced-panel" id="advancedPanel">
+          <summary>
+            <span>Advanced Assumptions</span>
+            <span class="summary-hint">Service, vesting, payment options, survivor, tax</span>
+          </summary>
+
+          <div class="advanced-section">
+            <h3>Detailed Service</h3>
+            <div class="field-grid two">
+              <div class="field">
+                <label for="hireDate">Hire date</label>
+                <input id="hireDate" type="date">
+              </div>
+              <div class="field">
+                <label for="terminationDate">Expected termination/retirement date</label>
+                <input id="terminationDate" type="date">
+              </div>
+              <div class="field">
+                <label for="pensionServiceOverride">Pension service override</label>
+                <input id="pensionServiceOverride" type="number" min="0" max="60" step="0.1" placeholder="Optional">
+              </div>
+              <div class="field">
+                <label for="benefitServiceYears">Benefit service years</label>
+                <input id="benefitServiceYears" type="number" min="0" max="60" step="0.1" value="25">
+              </div>
+              <div class="field">
+                <label for="vestingServiceYears">Vesting service years</label>
+                <input id="vestingServiceYears" type="number" min="0" max="60" step="0.1" value="25">
+              </div>
+              <div class="field">
+                <label for="vestingOverride">Vesting status</label>
+                <select id="vestingOverride">
+                  <option value="auto" selected>Auto-calculate</option>
+                  <option value="vested">Vested</option>
+                  <option value="notVested">Not vested</option>
+                </select>
+              </div>
+              <label class="check-field">
+                <input id="regularEmployee" type="checkbox" checked>
+                <span>Regular employee</span>
+              </label>
+              <label class="check-field">
+                <input id="disabilityMode" type="checkbox">
+                <span>Disability retirement modeling</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="advanced-section">
+            <h3>Pay Projection</h3>
+            <div class="field-grid two">
+              <label class="check-field wide">
+                <input id="usePayProjection" type="checkbox">
+                <span>Estimate final average pay from current pay and growth</span>
+              </label>
+              <div class="field">
+                <label for="currentMonthlyPay">Current monthly pensionable pay</label>
+                <input id="currentMonthlyPay" type="number" min="0" step="100" value="10000">
+              </div>
+              <div class="field">
+                <label for="annualPayGrowthRate">Annual pay growth assumption</label>
+                <input id="annualPayGrowthRate" type="number" min="0" max="20" step="0.1" value="3">
+              </div>
+            </div>
+          </div>
+
+          <div class="advanced-section">
+            <h3>Social Security Offset</h3>
+            <div class="field-grid two">
+              <div class="field">
+                <label for="socialSecurityAgeBasis">Social Security benefit age assumption</label>
+                <select id="socialSecurityAgeBasis">
+                  <option value="62">Age 62</option>
+                  <option value="fra" selected>Full retirement age</option>
+                  <option value="70">Age 70</option>
+                  <option value="manual">Manual estimate</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="manualSocialSecurityOffset">Manual Social Security offset</label>
+                <input id="manualSocialSecurityOffset" type="number" min="0" step="50" placeholder="Optional">
+              </div>
+              <label class="check-field wide">
+                <input id="useManualSocialSecurityOffset" type="checkbox">
+                <span>Use manual Social Security offset instead of estimated offset</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="advanced-section">
+            <h3>Payment Option Modeling</h3>
+            <div class="field-grid two">
+              <div class="field">
+                <label for="paymentOption">Payment option</label>
+                <select id="paymentOption">
+                  <option value="basicFiveYearCertain" selected>Basic Annuity / 5-year certain and life</option>
+                  <option value="tenYearCertain">10-year certain and life</option>
+                  <option value="fifteenYearCertain">15-year certain and life</option>
+                  <option value="jointOnePercent">Joint Annuity - 1%</option>
+                  <option value="jointFiftyPercent">Joint Annuity - 50%</option>
+                  <option value="jointSeventyFivePercent">Joint Annuity - 75%</option>
+                  <option value="jointOneHundredPercent">Joint Annuity - 100%</option>
+                  <option value="qjsa">Qualified Joint and Survivor Annuity / QJSA</option>
+                </select>
+                <p class="helper">Payment option adjustments are simplified estimates. Actual plan factors may differ.</p>
+              </div>
+              <div class="field">
+                <label for="qjsaFactor">QJSA approximation factor</label>
+                <input id="qjsaFactor" type="number" min="0" max="1.2" step="0.001" value="0.947">
+              </div>
+            </div>
+            <div class="factor-grid" aria-label="Editable payment option factors">
+              <div class="field">
+                <label for="factorBasic">5-year factor</label>
+                <input id="factorBasic" data-factor-key="basicFiveYearCertain" type="number" min="0" max="1.2" step="0.001" value="1.000">
+              </div>
+              <div class="field">
+                <label for="factorTen">10-year factor</label>
+                <input id="factorTen" data-factor-key="tenYearCertain" type="number" min="0" max="1.2" step="0.001" value="0.989">
+              </div>
+              <div class="field">
+                <label for="factorFifteen">15-year factor</label>
+                <input id="factorFifteen" data-factor-key="fifteenYearCertain" type="number" min="0" max="1.2" step="0.001" value="0.970">
+              </div>
+              <div class="field">
+                <label for="factorJointOne">Joint 1%</label>
+                <input id="factorJointOne" data-factor-key="jointOnePercent" type="number" min="0" max="1.2" step="0.001" value="0.999">
+              </div>
+              <div class="field">
+                <label for="factorJointFifty">Joint 50%</label>
+                <input id="factorJointFifty" data-factor-key="jointFiftyPercent" type="number" min="0" max="1.2" step="0.001" value="0.947">
+              </div>
+              <div class="field">
+                <label for="factorJointSeventyFive">Joint 75%</label>
+                <input id="factorJointSeventyFive" data-factor-key="jointSeventyFivePercent" type="number" min="0" max="1.2" step="0.001" value="0.922">
+              </div>
+              <div class="field">
+                <label for="factorJointHundred">Joint 100%</label>
+                <input id="factorJointHundred" data-factor-key="jointOneHundredPercent" type="number" min="0" max="1.2" step="0.001" value="0.899">
+              </div>
+            </div>
+          </div>
+
+          <div class="advanced-section">
+            <h3>Survivor, Inflation & Present Value</h3>
+            <div class="field-grid two">
+              <div class="field">
+                <label for="spouseLifeExpectancy">Spouse life expectancy</label>
+                <input id="spouseLifeExpectancy" type="number" min="50" max="115" step="1" value="92">
+              </div>
+              <div class="field">
+                <label for="survivorContinuationPercentage">Survivor continuation percentage</label>
+                <select id="survivorContinuationPercentage">
+                  <option value="0">0%</option>
+                  <option value="0.01">1%</option>
+                  <option value="0.5" selected>50%</option>
+                  <option value="0.75">75%</option>
+                  <option value="1">100%</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="guaranteedPeriod">Guaranteed period</label>
+                <select id="guaranteedPeriod">
+                  <option value="5" selected>5 years</option>
+                  <option value="10">10 years</option>
+                  <option value="15">15 years</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="inflationMode">Inflation illustration</label>
+                <select id="inflationMode">
+                  <option value="nominal" selected>Show nominal dollars only</option>
+                  <option value="purchasingPower">Show inflation-adjusted purchasing power</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="inflationRate">Inflation assumption</label>
+                <input id="inflationRate" type="number" min="0" max="20" step="0.1" value="2.5">
+              </div>
+              <div class="field">
+                <label for="discountRate">Discount rate assumption</label>
+                <input id="discountRate" type="number" min="0" max="20" step="0.1" value="4.0">
+              </div>
+            </div>
+          </div>
+
+          <div class="advanced-section">
+            <h3>Tax Estimate</h3>
+            <div class="field-grid two">
+              <div class="field">
+                <label for="federalTaxRate">Federal tax rate</label>
+                <input id="federalTaxRate" type="number" min="0" max="60" step="0.1" value="22">
+              </div>
+              <div class="field">
+                <label for="stateTaxRate">State tax rate</label>
+                <input id="stateTaxRate" type="number" min="0" max="30" step="0.1" value="0">
+              </div>
+            </div>
+            <p class="helper">Tax estimates are rough planning illustrations only.</p>
+          </div>
+        </details>
+      </div>
+
+      <aside class="result-column" aria-live="polite">
+        <section class="result-hero">
+          <p class="eyebrow">Estimated monthly pension</p>
+          <div id="mainMonthlyPension" class="result-amount">$0</div>
+          <div class="result-subgrid">
+            <div>
+              <span>Annual pension</span>
+              <strong id="annualPension">$0</strong>
+            </div>
+            <div>
+              <span>Status</span>
+              <strong id="statusUsed">Retiree</strong>
+            </div>
+            <div>
+              <span>Early factor</span>
+              <strong id="earlyFactorUsed">100%</strong>
+            </div>
+            <div>
+              <span>After-tax estimate</span>
+              <strong id="afterTaxMonthly">$0</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-heading">
+            <h2>Formula Detail</h2>
+          </div>
+          <dl class="metric-list">
+            <div>
+              <dt>Estimated basic monthly pension at age 65</dt>
+              <dd id="basicAge65Pension">$0</dd>
+            </div>
+            <div>
+              <dt>Gross formula benefit before Social Security offset</dt>
+              <dd id="grossFormulaBenefit">$0</dd>
+            </div>
+            <div>
+              <dt>Estimated Social Security offset</dt>
+              <dd id="socialSecurityOffset">$0</dd>
+            </div>
+            <div>
+              <dt>Payment option factor</dt>
+              <dd id="paymentOptionFactor">100%</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="panel" id="preSocialSecurityPanel">
+          <div class="panel-heading">
+            <h2>Pre-Social Security Pension</h2>
+          </div>
+          <div class="timeline">
+            <div>
+              <span id="timelineStart">Age 60</span>
+              <strong id="before62Pension">$0/mo</strong>
+            </div>
+            <div>
+              <span>Age 62</span>
+              <strong id="after62Pension">$0/mo</strong>
+            </div>
+            <div>
+              <span id="timelineEnd">Age 90</span>
+              <strong>Life expectancy</strong>
+            </div>
+          </div>
+          <p id="preSocialSecurityNote" class="helper"></p>
+        </section>
+
+        <section class="panel">
+          <div class="panel-heading">
+            <h2>Lifetime & Survivor</h2>
+          </div>
+          <dl class="metric-list">
+            <div>
+              <dt>Estimated lifetime pension</dt>
+              <dd id="lifetimePension">$0</dd>
+            </div>
+            <div>
+              <dt>Monthly survivor benefit</dt>
+              <dd id="survivorMonthlyBenefit">$0</dd>
+            </div>
+            <div>
+              <dt>Estimated survivor total</dt>
+              <dd id="survivorTotal">$0</dd>
+            </div>
+            <div>
+              <dt>Combined lifetime value</dt>
+              <dd id="combinedLifetimeValue">$0</dd>
+            </div>
+            <div>
+              <dt>Total present value</dt>
+              <dd id="totalPresentValue">$0</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="panel warning-panel" id="warningsPanel" hidden>
+          <div class="panel-heading">
+            <h2>Warnings</h2>
+          </div>
+          <ul id="warningsList"></ul>
+        </section>
+      </aside>
+    </section>
+
+    <section class="panel chart-panel">
+      <div class="panel-heading">
+        <h2>Monthly Income Bar</h2>
+      </div>
+      <div class="bar-chart" aria-label="Monthly income chart">
+        <div class="bar-row">
+          <span>Pension</span>
+          <div class="bar-track"><div id="pensionBar" class="bar pension-bar"></div></div>
+          <strong id="pensionBarValue">$0</strong>
+        </div>
+        <div class="bar-row" id="preSsBarRow">
+          <span>Pre-Social Security</span>
+          <div class="bar-track"><div id="preSsBar" class="bar pre-ss-bar"></div></div>
+          <strong id="preSsBarValue">$0</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading">
+        <h2>Retirement Age Comparison</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Pension start age</th>
+              <th>Status used</th>
+              <th>Early factor</th>
+              <th>Monthly pension</th>
+              <th>Annual pension</th>
+              <th>Pre-Social Security Pension</th>
+              <th>Lifetime total</th>
+            </tr>
+          </thead>
+          <tbody id="comparisonTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading scenario-heading">
+        <div>
+          <h2>Saved Scenarios</h2>
+          <p class="helper">Scenarios are saved in this browser only.</p>
+        </div>
+        <div class="scenario-actions">
+          <label for="scenarioName" class="sr-only">Scenario name</label>
+          <input id="scenarioName" type="text" value="Retire at 60">
+          <button id="saveScenarioButton" type="button">Save scenario</button>
+          <button id="resetButton" type="button" class="secondary">Reset assumptions</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Scenario name</th>
+              <th>Retirement age</th>
+              <th>Pension start age</th>
+              <th>Monthly pension</th>
+              <th>Annual pension</th>
+              <th>Lifetime total</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="scenarioTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p>
+      Educational estimate only. This app is not affiliated with or endorsed by ExxonMobil and does not replace official ExxonMobil Benefits Service Center, Alight, plan-document, legal, tax, actuarial, or benefits-administration calculations.
+    </p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
