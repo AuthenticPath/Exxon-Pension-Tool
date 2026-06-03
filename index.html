@@ -25,7 +25,16 @@
             <strong>50%</strong>
           </div>
         </div>
-        <button id="tooltipToggle" class="tooltip-toggle" type="button" aria-pressed="false">Show help tips</button>
+        <div class="tooltip-controls">
+          <button id="tooltipToggle" class="tooltip-toggle" type="button" aria-pressed="false">Show help tips</button>
+          <label id="tooltipModeField" class="tooltip-mode-field" for="tooltipMode" hidden>
+            <span>Tip detail</span>
+            <select id="tooltipMode">
+              <option value="brief" selected>Brief</option>
+              <option value="extended">Extended</option>
+            </select>
+          </label>
+        </div>
       </div>
     </div>
     <p class="disclaimer">

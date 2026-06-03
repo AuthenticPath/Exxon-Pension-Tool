@@ -135,6 +135,31 @@ h3 {
   color: #102530;
 }
 
+.tooltip-controls {
+  display: grid;
+  gap: 9px;
+}
+
+.tooltip-mode-field {
+  display: grid;
+  grid-template-columns: auto minmax(120px, 1fr);
+  gap: 10px;
+  align-items: center;
+  margin: 0;
+  color: #ffffff;
+}
+
+.tooltip-mode-field span {
+  font-size: 0.84rem;
+  font-weight: 850;
+}
+
+.tooltip-mode-field select {
+  min-height: 38px;
+  border-color: rgba(255, 255, 255, 0.36);
+  background: rgba(255, 255, 255, 0.95);
+}
+
 .disclaimer {
   max-width: 1240px;
   margin: 24px auto 0;
@@ -274,56 +299,38 @@ body.tooltips-enabled .tip-trigger {
 }
 
 .tip-trigger::after {
-  content: attr(data-tooltip);
-  position: absolute;
-  left: 50%;
-  bottom: calc(100% + 10px);
-  transform: translateX(-50%);
-  display: none;
-  width: min(360px, calc(100vw - 32px));
-  padding: 12px 13px;
-  border: 1px solid #bed3dc;
-  border-radius: 8px;
-  background: #ffffff;
-  box-shadow: 0 14px 34px rgba(29, 40, 48, 0.2);
-  color: #24343c;
-  font-size: 0.86rem;
-  font-weight: 650;
-  line-height: 1.42;
-  text-align: left;
-  white-space: normal;
-  z-index: 100;
-  pointer-events: none;
+  display: none !important;
 }
 
 .tip-trigger::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: calc(100% + 4px);
-  transform: translateX(-50%);
-  display: none;
-  width: 10px;
-  height: 10px;
+  display: none !important;
+}
+
+.floating-tooltip {
+  position: fixed;
+  z-index: 10000;
+  width: min(420px, calc(100vw - 24px));
+  max-height: min(380px, calc(100vh - 24px));
+  overflow-y: auto;
+  padding: 13px 14px;
+  border: 1px solid #bed3dc;
+  border-radius: 8px;
   background: #ffffff;
-  border-right: 1px solid #bed3dc;
-  border-bottom: 1px solid #bed3dc;
-  rotate: 45deg;
-  z-index: 101;
+  box-shadow: 0 18px 44px rgba(29, 40, 48, 0.24);
+  color: #24343c;
+  font-size: 0.9rem;
+  font-weight: 650;
+  line-height: 1.45;
+  white-space: normal;
   pointer-events: none;
 }
 
-.tip-trigger:hover::after,
-.tip-trigger:focus::after,
-.tip-trigger:focus-visible::after,
-button:hover .tip-trigger::after,
-button:focus .tip-trigger::after,
-.tip-trigger:hover::before,
-.tip-trigger:focus::before,
-.tip-trigger:focus-visible::before,
-button:hover .tip-trigger::before,
-button:focus .tip-trigger::before {
-  display: block;
+.floating-tooltip[hidden] {
+  display: none;
+}
+
+.floating-tooltip.extended {
+  width: min(520px, calc(100vw - 24px));
 }
 
 h2 .tip-trigger,
